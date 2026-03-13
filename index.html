@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Öxnehaga 3D Urban Dashboard</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="https://js.arcgis.com/4.29/esri/themes/light/main.css" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://js.arcgis.com/4.29/"></script>
+  <script src="main.js"></script>
+</head>
+<body>
+  <div class="top-label">Urban Information Management TUIS23 T3377</div>
+  <div class="bottom-label">Created by Luna Wani & Lotta Cinthio</div>
+  <div id="viewDiv"></div>
+  <button id="paneToggle" class="pane-toggle" onclick="togglePane()">
+    <span class="pane-toggle-icon" aria-hidden="true">☰</span>
+    <span id="paneToggleLabel" class="pane-toggle-label">Show Descriptions</span>
+  </button>
+
+  <div id="sidebar" class="pane-open">
+    <h2 style="margin-top:0; font-size: 1.4em;">Content Öxnehaga</h2>
+
+    <div class="layer-group">
+      <div class="group-header">Map Background</div>
+      <div class="row-container">
+        <span style="font-size: 0.85em;">Basemap:</span>
+        <select id="basemapSelect" style="font-size: 0.8em; margin-left: auto;">
+          <option value="gray-vector" selected>Gray Vector</option>
+          <option value="satellite">Satellite</option>
+        </select>
+      </div>
+    </div>
+    
+    <div class="layer-group">
+      <div class="group-header group-header-row">
+        <span>Emergency Services & Safety</span>
+        <label class="switch small"><input type="checkbox" id="toggleEmergencyPanel"><span class="slider"></span></label>
+      </div>
+
+      <div id="emergencyPanelContent" class="accordion-content">
+        <div class="layer-item" style="background: #fffbe6; border: 1px solid #ffe58f; padding: 10px; margin-bottom: 12px;">
+          <div class="group-header" style="color: #856404; font-size: 0.9em; margin-bottom: 6px;">Strategic Spatial Interpretation</div>
+          <p style="font-size: 0.75em; margin: 0; line-height: 1.3;">Routes represent <b>Emergency Response Paths</b>. Patterns indicate correlations between urban morphology and response vulnerability.</p>
+        </div>
+
+        <div class="layer-item">
+        <div class="row-container">
+          <span><img src="./icons/hospital-marker.svg" class="mini-icon"> Hospital</span>
+          <label class="switch"><input type="checkbox" id="toggleHospital" checked><span class="slider"></span></label>
+        </div>
+        <div class="row-container">
+          <span class="indent-text"><img src="./icons/incident-house.svg" class="mini-icon"> Hospital Incidents</span>
+          <label class="switch small"><input type="checkbox" id="toggleIncidents"><span class="slider"></span></label>
+        </div>
+        <div class="row-container">
+          <span class="indent-text"><span class="route-line hospital-line"></span> Response Routes</span>
+          <label class="switch small"><input type="checkbox" id="toggleRoutes"><span class="slider"></span></label>
+        </div>
+        </div>
+
+        <div class="layer-item" style="margin-top:10px;">
+        <div class="row-container">
+          <span><img src="./icons/firestation-marker.svg" class="mini-icon"> Fire Station</span>
+          <label class="switch"><input type="checkbox" id="toggleFirestation" checked><span class="slider"></span></label>
+        </div>
+        <div class="row-container">
+          <span class="indent-text"><img src="./icons/fire-incident-house.svg" class="mini-icon"> Fire Incidents</span>
+          <label class="switch small"><input type="checkbox" id="toggleFireIncidents"><span class="slider"></span></label>
+        </div>
+        <div class="row-container">
+          <span class="indent-text"><span class="route-line fire-line"></span> Brigade Access Routes</span>
+          <label class="switch small"><input type="checkbox" id="toggleFireRoutes"><span class="slider"></span></label>
+        </div>
+        </div>
+
+        <div class="layer-item" style="margin-top:10px;">
+        <div class="row-container">
+          <span><img src="./icons/police-marker.svg" class="mini-icon"> Police Station</span>
+          <label class="switch"><input type="checkbox" id="togglePolice" checked><span class="slider"></span></label>
+        </div>
+        <div class="row-container">
+          <span class="indent-text"><img src="./icons/crime-incident.svg" class="mini-icon"> Crime Records</span>
+          <label class="switch small"><input type="checkbox" id="toggleCrimes"><span class="slider"></span></label>
+        </div>
+        <div class="row-container">
+          <span class="indent-text"><span class="route-line police-line"></span> Patrol Routes</span>
+          <label class="switch small"><input type="checkbox" id="togglePoliceRoutes"><span class="slider"></span></label>
+        </div>
+        </div>
+
+        <div class="layer-item" style="margin-top:12px; border-top: 1px solid #eee; padding-top: 10px;">
+          <p style="font-size: 0.75em; color: #666; margin: 0; line-height: 1.3;"><b>Disclaimer:</b> Incidents for the emergency response are simulated.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="layer-group">
+      <div class="group-header group-header-row">
+        <span>Accessibility & Amenities</span>
+        <label class="switch small"><input type="checkbox" id="toggleAccessibilityPanel"><span class="slider"></span></label>
+      </div>
+
+      <div id="accessibilityPanelContent" class="accordion-content">
+        <div class="layer-item">
+        <div class="row-container">
+          <span><img src="./icons/health.svg" class="mini-icon"> Health Center</span>
+          <label class="switch small"><input type="checkbox" id="toggleHealthcare" checked><span class="slider"></span></label>
+        </div>
+        <div class="row-container">
+          <span class="indent-text">Walking Zones (Health)</span>
+          <label class="switch small"><input type="checkbox" id="toggleHealthWalk"><span class="slider"></span></label>
+        </div>
+        <div class="legend-container">
+          <div class="legend-item"><span class="zone-box h-5"></span> 5 min</div>
+          <div class="legend-item"><span class="zone-box h-10"></span> 10 min</div>
+          <div class="legend-item"><span class="zone-box h-15"></span> 15 min</div>
+        </div>
+        </div>
+
+        <div class="layer-item" style="margin-top:10px;">
+        <div class="row-container">
+          <span><img src="./icons/school.svg" class="mini-icon"> Schools</span>
+          <label class="switch small"><input type="checkbox" id="toggleSchools" checked><span class="slider"></span></label>
+        </div>
+        <div class="row-container">
+          <span class="indent-text">Walking Zones (School)</span>
+          <label class="switch small"><input type="checkbox" id="toggleWalk"><span class="slider"></span></label>
+        </div>
+        <div class="legend-container">
+          <div class="legend-item"><span class="zone-box s-5"></span> 5 min</div>
+          <div class="legend-item"><span class="zone-box s-10"></span> 10 min</div>
+          <div class="legend-item"><span class="zone-box s-15"></span> 15 min</div>
+        </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="layer-group" style="background: #f0f7ff; border: 1px solid #bae7ff; margin-top: 20px;">
+      <div class="group-header" style="color: #0050b3; display: flex; justify-content: space-between; align-items: center;">
+        Interactive Analysis <label class="switch small"><input type="checkbox" id="enableABTool"><span class="slider"></span></label>
+      </div>
+      <div id="analysisPanelContent" class="accordion-content">
+        <div class="row-container" style="margin-top: 10px;">
+          <span style="font-size: 0.85em;">Mode:</span>
+          <select id="transportMode" style="font-size: 0.8em;"><option value="Walking">Walking</option><option value="Cycling">Cycling</option><option value="Driving">Driving</option></select>
+        </div>
+        <div style="font-size: 0.8em; margin-top: 10px; background: white; padding: 8px; border-radius: 4px;">
+          <div style="display: flex; justify-content: space-between;"><span>Distance:</span> <b id="res-dist">-</b></div>
+          <div style="display: flex; justify-content: space-between;"><span>Est. Time:</span> <b id="res-time">-</b></div>
+          <div style="display: flex; justify-content: space-between;"><span>Avg. Speed:</span> <b id="res-speed">-</b></div>
+        </div>
+        <button onclick="clearAnalysis()" style="margin-top: 10px; width: 100%; background: #ff4d4f; color: white; border: none; padding: 6px; border-radius: 4px; font-weight: bold; cursor: pointer;">Reset Analysis</button>
+        <p style="font-size: 0.75em; color: #4d4d4d; margin: 10px 0 0 0;">Click out two points on the map.</p>
+      </div>
+    </div>
+
+    <div class="layer-group">
+      <div class="group-header">Infrastructure & BIM</div>
+      <div class="row-container">
+        <span>Road Network</span>
+        <label class="switch small"><input type="checkbox" id="toggleRoads"><span class="slider"></span></label>
+      </div>
+      <div class="row-container">
+        <span><img src="./icons/bus.svg" class="mini-icon"> Bus Stops</span>
+        <label class="switch small"><input type="checkbox" id="toggleBus" checked><span class="slider"></span></label>
+      </div>
+      <div class="row-container">
+        <span><img src="./icons/playground.svg" class="mini-icon"> Playgrounds</span>
+        <label class="switch small"><input type="checkbox" id="togglePlay" checked><span class="slider"></span></label>
+      </div>
+      <div class="row-container">
+        <span><span class="zone-box parking-box"></span> Parking</span>
+        <label class="switch small"><input type="checkbox" id="toggleParking" checked><span class="slider"></span></label>
+      </div>
+      <div class="row-container" style="margin-top:10px;">
+        <span>Buildings</span>
+        <label class="switch small"><input type="checkbox" id="toggleBuildings" checked><span class="slider"></span></label>
+      </div>
+      <div class="no-toggle" style="margin-top:5px; border-left: 3px solid #2ecc71; padding-left: 8px;">
+        <span style="font-size: 0.8em;">
+          <span class="zone-box" style="background: #2ecc71;"></span> 
+          <b>Project Building (8052)</b><br>
+          <i>Digital Twin integration active.</i>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div id="sidebar-desc" class="pane-closed">
+    <h2 style="margin-top:0; font-size: 1.4em;">Content Öxnehaga Descriptions</h2>
+
+    <div class="layer-group">
+      <div class="group-header">General Information</div>
+      <div class="description-text">This viewer serves as an integrated platform for analyzing urban accessibility and emergency response efficiency in the Öxnehaga district. By integrating multi-scale data—from regional GIS layers to site-specific BIM models—the application evaluates how the existing infrastructure supports public services and safety. The curated dataset aims to bridge the gap between macro-level urban planning (GIS) and micro-level building management (BIM) </div>
+    </div>
+
+    <div class="layer-group">
+      <div class="group-header group-header-row">
+        <span>Emergency Services &amp; Safety</span>
+        <label class="switch small"><input type="checkbox" id="toggleDescEmergencyPanel"><span class="slider"></span></label>
+      </div>
+      <div id="descEmergencyContent" class="accordion-content">
+        <div class="description-text">To evaluate urban safety, emergency facility locations (hospitals, fire, and police) were mapped alongside simulated incident points. Response routes were modeled in ArcGIS Pro based on the local road topology and exported with embedded attributes for service priority and estimated response times. This allows users to analytically interpret how the road network configuration impacts emergency coverage. </div>
+      </div>
+    </div>
+
+    <div class="layer-group">
+      <div class="group-header group-header-row">
+        <span>Accessibility &amp; Amenities</span>
+        <label class="switch small"><input type="checkbox" id="toggleDescAccessibilityPanel"><span class="slider"></span></label>
+      </div>
+      <div id="descAccessibilityContent" class="accordion-content">
+        <div class="description-text">This section visualizes key public amenities, including healthcare facilities and primary schools. The data was collected from open spatial datasets and GIS sources, then processed in ArcGIS Pro using Network Analyst to generate service area polygons (isochrones). These zones represent 5, 10, and 15-minute walking distances, allowing for a spatial gap analysis of accessibility within the neighborhood. The results were structured as GeoJSON layers to ensure high-performance rendering within the HTML viewer </div>
+      </div>
+    </div>
+
+    <div class="layer-group">
+      <div class="group-header group-header-row">
+        <span>Interactive Analysis</span>
+        <label class="switch small"><input type="checkbox" id="toggleDescAnalysisPanel"><span class="slider"></span></label>
+      </div>
+      <div id="descAnalysisContent" class="accordion-content">
+        <div class="description-text">Users can interact with the map to generate routes and compare travel metrics—including distance, duration, and speed—across three modes of transport. These routes are derived from an ArcGIS Pro GeoJSON export; however, the analysis is specifically constrained to the driving road network.</div>
+      </div>
+    </div>
+
+    <div class="layer-group">
+      <div class="group-header group-header-row">
+        <span>BIM</span>
+        <label class="switch small"><input type="checkbox" id="toggleDescBimPanel"><span class="slider"></span></label>
+      </div>
+      <div id="descBimContent" class="accordion-content">
+        <div class="description-text">
+          <p>3D buildings on the map have been exported as geojson files from ArcGis Pro with their height coded using Esris OpenStreetMap 3D Buildings-service.</p> 
+          <p>The Project Building with building id 8052 allows to view a 3D model that were generated from IFC (Industry Foundation Classes) file to a HTML -based 3D viewer. The project building (ID 8052) was geolocated and aligned with the surrounding GIS environment to ensure spatial consistency between the BIM local coordinate system and SWEREF 99 TM of the viewer.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="layer-group">
+      <div class="group-header group-header-row">
+        <span>Technical notes</span>
+        <label class="switch small"><input type="checkbox" id="toggleDescTechNotes"><span class="slider"></span></label>
+      </div>
+      <div id="descTechNotesContent" class="accordion-content">
+        <div class="description-text">
+          <p><b>Tools:</b> ArcGIS Pro (Data curation), Visual Studio Code (HTML/JS/CSS), ArcGIS Maps SDK for JavaScript.</p>
+          <p><b>Formats:</b> IFC for BIM data; GeoJSON for spatial layers.</p>
+          <p><b>Coordinate Systems:</b> SWEREF 99 TM (Analysis source), WGS84 Web Mercator (Viewer output).</p>
+          <p><b>Assumptions:</b> Walking speeds for accessibility zones are calculated at a constant 4.5 km/h. BIM-GIS alignment assumes a simplified translation of the IFC origin to the projected coordinate system.</p>
+          <p><b>Preprocessing:</b> Data was filtered, re-projected via the Project tool, and optimized as GeoJSON to ensure high performance in the browser.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function togglePane() {
+      const contentPane = document.getElementById("sidebar");
+      const descPane = document.getElementById("sidebar-desc");
+      if (!contentPane || !descPane) return;
+
+      const contentOpen = !contentPane.classList.contains("pane-closed");
+      const descOpen = !descPane.classList.contains("pane-closed");
+
+      if (contentOpen && !descOpen) {
+        contentPane.classList.add("pane-closed");
+        descPane.classList.remove("pane-closed");
+      } else if (!contentOpen && descOpen) {
+        descPane.classList.add("pane-closed");
+        contentPane.classList.remove("pane-closed");
+      } else {
+        descPane.classList.add("pane-closed");
+        contentPane.classList.remove("pane-closed");
+      }
+
+      const label = document.getElementById("paneToggleLabel");
+      if (label) {
+        const nowContentOpen = !contentPane.classList.contains("pane-closed");
+        label.textContent = nowContentOpen ? "Show Descriptions" : "Show Content";
+      }
+    }
+  </script>
+</body>
+</html>
